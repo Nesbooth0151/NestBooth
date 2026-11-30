@@ -16,6 +16,39 @@ alter table public.sales add column if not exists payment_method_changed_from te
 alter table public.sales add column if not exists payment_method_changed_by text;
 alter table public.sales add column if not exists payment_method_changed_at timestamptz;
 
+-- Rekap shift dihitung dari transaksi yang masih lunas saja.
+create or replace function public.refresh_pos_shift_totals(p_shift_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_cash integer := 0;
+  v_qris integer := 0;
+  v_transfer integer := 0;
+  v_expenses integer := 0;
+  v_expected integer := 0;
+begin
+  if p_shift_id is null then return; end if;
+  select coalesce(sum(total) filter (where payment_method = 'Tunai'), 0)::integer,
+         coalesce(sum(total) filter (where payment_method = 'QRIS'), 0)::integer,
+         coalesce(sum(total) filter (where payment_method = 'Transfer'), 0)::integer
+  into v_cash, v_qris, v_transfer
+  from public.sales
+  where shift_id = p_shift_id and payment_status = 'paid';
+  select coalesce(sum(amount), 0)::integer into v_expenses
+  from public.cash_expenses where shift_id = p_shift_id;
+  select opening_cash + v_cash - v_expenses into v_expected
+  from public.cashier_shifts where id = p_shift_id;
+  update public.cashier_shifts
+  set cash_sales = v_cash, qris_sales = v_qris, transfer_sales = v_transfer,
+      cash_expenses = v_expenses, expected_cash = v_expected,
+      cash_difference = case when counted_cash is null then null else counted_cash - v_expected end
+  where id = p_shift_id;
+end;
+$$;
+
 create function public.manage_pos_sale(
   p_sale_id uuid,
   p_action text,
@@ -48,6 +81,7 @@ begin
       payment_method_changed_at = now()
     where id = p_sale_id
     returning * into v_sale;
+    perform public.refresh_pos_shift_totals(v_sale.shift_id);
 
   elsif p_action = 'cancel' then
     if v_sale.payment_status <> 'paid' then raise exception 'Transaksi ini tidak dapat dibatalkan'; end if;
@@ -59,6 +93,7 @@ begin
     where id = p_sale_id
     returning * into v_sale;
     update public.queue_items set status = 'Selesai' where sale_id = p_sale_id;
+    perform public.refresh_pos_shift_totals(v_sale.shift_id);
 
   elsif p_action = 'refund' then
     if v_sale.payment_status <> 'paid' then raise exception 'Transaksi ini tidak dapat direfund'; end if;
@@ -70,6 +105,7 @@ begin
     where id = p_sale_id
     returning * into v_sale;
     update public.queue_items set status = 'Selesai' where sale_id = p_sale_id;
+    perform public.refresh_pos_shift_totals(v_sale.shift_id);
 
   else
     raise exception 'Aksi transaksi tidak valid';
@@ -81,3 +117,7 @@ $$;
 
 revoke all on function public.manage_pos_sale(uuid, text, text, text, text) from public, anon, authenticated;
 grant execute on function public.manage_pos_sale(uuid, text, text, text, text) to service_role;
+
+-- Sekali jalan: perbaiki semua rekap shift lama, termasuk pembatalan yang sudah ada.
+select public.refresh_pos_shift_totals(id)
+from public.cashier_shifts;
