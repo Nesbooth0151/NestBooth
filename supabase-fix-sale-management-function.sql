@@ -71,7 +71,7 @@ begin
 
   if p_action = 'payment_method' then
     if v_sale.payment_status <> 'paid' then raise exception 'Hanya transaksi lunas yang dapat diubah'; end if;
-    if p_payment_method not in ('Tunai', 'QRIS', 'Transfer') then raise exception 'Metode pembayaran tidak valid'; end if;
+    if p_payment_method not in ('Tunai', 'QRIS') then raise exception 'Metode pembayaran hanya Tunai atau QRIS'; end if;
     if v_staff is null or length(v_staff) < 2 then raise exception 'Nama Admin tidak valid'; end if;
     if v_sale.payment_method = p_payment_method then return to_jsonb(v_sale); end if;
     update public.sales

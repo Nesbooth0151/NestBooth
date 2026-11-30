@@ -9,11 +9,8 @@
     @media print{html,body{width:58mm!important;margin:0!important;padding:0!important;background:#fff!important}body>*:not(#receiptToPrint){display:none!important}#receiptToPrint{position:static!important;display:block!important;width:58mm!important;background:#fff!important;padding:0!important;margin:0!important}.receipt-paper{box-sizing:border-box!important;box-shadow:none!important;width:48mm!important;min-height:0!important;margin:0 auto!important;padding:3mm 0!important;border-radius:0!important;font:11px "Courier New",monospace!important;color:#000!important;break-inside:avoid!important;page-break-inside:avoid!important}.receipt-paper h2{font-size:17px!important}.receipt-paper .sub{font-size:10px!important;margin:3px 0 8px!important}.receipt-meta{padding:5px 0!important;margin:6px 0!important;line-height:1.5!important}.receipt-lines{padding:5px 0!important}.receipt-line{display:block!important;padding:2px 0!important}.receipt-line>span{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}.receipt-line>b{display:block!important;margin-top:1px!important;text-align:right!important;white-space:nowrap!important}.receipt-summary{break-inside:avoid!important;page-break-inside:avoid!important}.receipt-total{font-size:14px!important;margin:8px 0!important}.receipt-tail{display:block!important;height:12mm!important}.receipt-actions,.printer-note{display:none!important}}
   `;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
-  document.querySelectorAll('.method[data-method="Kartu"],.method[data-method="E-Wallet"]').forEach(button => button.remove());
-  const transferManualNote = document.getElementById('transferManualNote');
-  document.querySelectorAll('.method').forEach(button => button.addEventListener('click', () => {
-    if (transferManualNote) transferManualNote.style.display = button.dataset.method === 'Transfer' ? 'block' : 'none';
-  }));
+  document.querySelectorAll('.method[data-method="Kartu"],.method[data-method="E-Wallet"],.method[data-method="Transfer"]').forEach(button => button.remove());
+  document.getElementById('transferManualNote')?.remove();
   const queueNameStyle = document.createElement('style'); queueNameStyle.textContent = '.queue-details b,#nowName{display:none!important}'; document.head.appendChild(queueNameStyle);
   const rupiah = value => 'Rp' + Number(value || 0).toLocaleString('id-ID');
   const receiptText = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E\n]/g, '');

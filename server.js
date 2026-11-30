@@ -225,12 +225,12 @@ async function prepareSale(payload, methodOverride) {
   const storedPrefix = String(settingsRows[0]?.queue_prefix ?? '').trim().toUpperCase();
   const prefix = storedPrefix === 'A' ? '' : storedPrefix;
   const receiptNumber = receiptNumberForQueue(jakartaToday, String((queues || []).length + 1).padStart(3, '0'));
+  const method = String(payload.method || 'Tunai');
+  if (!['Tunai', 'QRIS'].includes(method)) throw new Error('Metode pembayaran hanya Tunai atau QRIS');
   return {
     items: safeItems, subtotal, total, prefix, queueDate: jakartaToday,
     receiptNumber,
-    // Transfer dicatat manual seperti tunai: kasir memverifikasi bukti transfer
-    // sebelum transaksi dibuat, tanpa membuat tagihan Midtrans.
-    method: methodOverride || (['QRIS', 'Transfer'].includes(payload.method) ? payload.method : 'Tunai')
+    method: methodOverride || method
   };
 }
 

@@ -19,7 +19,6 @@
   function render(sales, shift) {
     const paid = sales.filter(sale => sale.payment_status === 'paid');
     const total = paid.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
-    const transfer = paid.filter(sale => sale.payment_method === 'Transfer');
     const receipt = sale => {
       const items = Array.isArray(sale.items) ? sale.items : [];
       const itemRows = items.length ? items.map(item => {
@@ -30,7 +29,7 @@
       const state = sale.payment_status === 'paid' ? 'Lunas' : sale.payment_status;
       return `<details class="daily-sale"><summary><span class="daily-sale-meta"><b>${safe(sale.receipt_number || '—')}</b><small>${timestamp(sale.created_at)}</small></span><span class="daily-sale-method">${safe(sale.payment_method || '—')} · ${safe(state)}</span><b>${money(sale.total)}</b></summary><div class="daily-sale-items">${itemRows}</div></details>`;
     };
-    page.innerHTML = `<div class="card section cashier-history"><div class="cashier-history-head"><div><h2>Riwayat Transaksi Shift Aktif</h2><p class="muted">Kasir: <b>${safe(shift.cashier_name || '—')}</b> · Dibuka ${timestamp(shift.opened_at)}. Tekan setiap bon untuk melihat item yang terjual.</p></div><button id="reloadCashierDailyHistory" class="btn ghost" type="button">↻ Muat ulang</button></div><div class="cashier-summary"><div class="card"><div class="label">Transaksi Lunas</div><div class="value">${paid.length}</div></div><div class="card"><div class="label">Total Penjualan Shift</div><div class="value">${money(total)}</div></div><div class="card"><div class="label">Transfer Manual</div><div class="value">${transfer.length}</div></div></div><div class="daily-sale-list">${sales.length ? sales.map(receipt).join('') : '<div class="daily-sale-empty">Belum ada transaksi pada shift ini.</div>'}</div></div>`;
+    page.innerHTML = `<div class="card section cashier-history"><div class="cashier-history-head"><div><h2>Riwayat Transaksi Shift Aktif</h2><p class="muted">Kasir: <b>${safe(shift.cashier_name || '—')}</b> · Dibuka ${timestamp(shift.opened_at)}. Tekan setiap bon untuk melihat item yang terjual.</p></div><button id="reloadCashierDailyHistory" class="btn ghost" type="button">↻ Muat ulang</button></div><div class="cashier-summary"><div class="card"><div class="label">Transaksi Lunas</div><div class="value">${paid.length}</div></div><div class="card"><div class="label">Total Penjualan Shift</div><div class="value">${money(total)}</div></div></div><div class="daily-sale-list">${sales.length ? sales.map(receipt).join('') : '<div class="daily-sale-empty">Belum ada transaksi pada shift ini.</div>'}</div></div>`;
     page.querySelector('#reloadCashierDailyHistory').onclick = load;
   }
 
