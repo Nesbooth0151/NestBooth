@@ -1,5 +1,5 @@
 (() => {
-  const menuVersion = 'nest-menu-2026-11-05-latte-hot-cold';
+  const menuVersion = 'nest-menu-2026-12-16-extra-strong';
   const nestMenu = [
     ['Nestlé Blackcurrant', 'Minuman', 5000, 100, '🥤'],
     ['Nestlé Milo', 'Minuman', 11000, 100, '🥤'],
@@ -15,6 +15,8 @@
       {label: 'Normal Panas', price: 10000},
       {label: 'Strong Dingin', price: 12000},
       {label: 'Strong Panas', price: 12000},
+      {label: 'Extra Strong Dingin', price: 15000},
+      {label: 'Extra Strong Panas', price: 15000},
       {label: 'Less Dingin', price: 10000},
       {label: 'Less Panas', price: 10000},
       {label: 'Nano Dingin', price: 10000},
@@ -23,6 +25,10 @@
     'Nescafé Ice Roast': [
       {label: '1 Shot Dingin', price: 5000}, {label: '2 Shot Dingin', price: 7000}, {label: '3 Shot Dingin', price: 9000},
       {label: '1 Shot Panas', price: 5000}, {label: '2 Shot Panas', price: 7000}, {label: '3 Shot Panas', price: 9000}
+    ],
+    'NESLO': [
+      {label: 'Standar', price: 13000},
+      {label: 'Strong', price: 16000}
     ]
   };
 

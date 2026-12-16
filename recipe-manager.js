@@ -24,10 +24,10 @@
   };
   const variantsFor = (name, savedVariants = []) => {
     const presets = name === 'Nescafé Caffe Latte'
-      ? ['Normal Dingin', 'Normal Panas', 'Strong Dingin', 'Strong Panas', 'Less Dingin', 'Less Panas', 'Nano Dingin', 'Nano Panas']
+      ? ['Normal Dingin', 'Normal Panas', 'Strong Dingin', 'Strong Panas', 'Extra Strong Dingin', 'Extra Strong Panas', 'Less Dingin', 'Less Panas', 'Nano Dingin', 'Nano Panas']
       : name === 'Nescafé Ice Roast'
         ? ['1 Shot Dingin', '2 Shot Dingin', '3 Shot Dingin', '1 Shot Panas', '2 Shot Panas', '3 Shot Panas']
-        : [];
+        : name === 'NESLO' ? ['', 'Strong'] : [];
     const variants = [...new Set([...presets, ...savedVariants.filter(Boolean)])];
     return variants.length ? variants : [''];
   };
