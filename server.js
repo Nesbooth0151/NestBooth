@@ -25,7 +25,8 @@ const posSessions = new Map();
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json'
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
+  '.webmanifest': 'application/manifest+json'
 };
 
 function jakartaDate() {
