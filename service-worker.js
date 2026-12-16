@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kasirkita-pos-v125';
+const CACHE_NAME = 'kasirkita-pos-v126';
 const APP_FILES = [
   './',
   './index.html',
