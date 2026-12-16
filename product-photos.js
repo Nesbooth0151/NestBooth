@@ -6,7 +6,8 @@
     'Nestlé Blackcurrant': 'assets/menu/04-Blackcurrant.jpg',
     'Nestlé Milo': 'assets/menu/05-Milo.jpg',
     'Nescafé Caffe Latte': 'assets/menu/06-Coffee.jpg',
-    'Nescafé Ice Roast': 'assets/menu/07-Ice-Roast.jpg'
+    'Nescafé Ice Roast': 'assets/menu/07-Ice-Roast.jpg',
+    'Coffee Matcha': 'assets/menu/08-Coffee-Matcha.jpeg'
   };
   const style = document.createElement('style');
   style.textContent = '.product{padding:0;overflow:hidden}.product-photo{display:block;width:100%;height:128px;object-fit:cover;background:#eef3f8}.product-details{padding:11px 12px 12px}.product .pname{line-height:1.3}';

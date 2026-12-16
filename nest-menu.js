@@ -1,5 +1,5 @@
 (() => {
-  const menuVersion = 'nest-menu-2026-12-16-extra-strong';
+  const menuVersion = 'nest-menu-2026-12-16-coffee-matcha';
   const nestMenu = [
     ['Nestlé Blackcurrant', 'Minuman', 5000, 100, '🥤'],
     ['Nestlé Milo', 'Minuman', 11000, 100, '🥤'],
@@ -7,7 +7,8 @@
     ['Nestlé Lemonade', 'Minuman', 5000, 100, '🍋'],
     ['Nescafé Caffe Latte', 'Minuman', 10000, 100, '☕'],
     ['Nescafé Ice Roast', 'Minuman', 5000, 100, '🧊'],
-    ['NESLO', 'Minuman', 13000, 100, '🥤']
+    ['NESLO', 'Minuman', 13000, 100, '🥤'],
+    ['Coffee Matcha', 'Minuman', 12000, 100, '🍵']
   ];
   const options = {
     'Nescafé Caffe Latte': [
