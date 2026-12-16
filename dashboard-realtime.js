@@ -1,6 +1,7 @@
 // Statistik dashboard mengikuti transaksi dan antrean online, dengan zona waktu Asia/Jakarta.
 (() => {
   const money = value => 'Rp' + Number(value || 0).toLocaleString('id-ID');
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   const dayKey = date => {
     const parts = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(date);
@@ -31,15 +32,31 @@
     const paymentSummary = document.getElementById('dashboardPaymentSummary') || (() => {
       const box = document.createElement('div');
       box.id = 'dashboardPaymentSummary'; box.className = 'dash-grid';
-      box.style.cssText = 'grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px';
+      box.style.cssText = 'grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:18px';
       document.querySelector('#dashboard .two-col').before(box); return box;
     })();
     const paymentStats = method => {
       const filtered = todaySales.filter(sale => (sale.payment_method || sale.method) === method);
       return {count: filtered.length, total: filtered.reduce((sum, sale) => sum + Number(sale.total || 0), 0)};
     };
+    const itemSales = new Map();
+    todaySales.forEach(sale => (sale.items || []).forEach(item => {
+      const name = String(item.name || 'Item tanpa nama');
+      const current = itemSales.get(name) || {qty: 0, total: 0};
+      current.qty += Number(item.qty || 0);
+      current.total += Number(item.qty || 0) * Number(item.price || 0);
+      itemSales.set(name, current);
+    }));
+    const itemRows = [...itemSales.entries()].sort((a, b) => b[1].qty - a[1].qty || b[1].total - a[1].total);
+    const itemCount = itemRows.reduce((sum, [, item]) => sum + item.qty, 0);
     const cash = paymentStats('Tunai'), qris = paymentStats('QRIS');
-    paymentSummary.innerHTML = `<div class="card stat"><div class="label">Transaksi Tunai Hari Ini</div><div class="value">${cash.count}</div><div class="muted">${money(cash.total)} total tunai</div></div><div class="card stat"><div class="label">Transaksi QRIS Hari Ini</div><div class="value">${qris.count}</div><div class="muted">${money(qris.total)} total QRIS</div></div>`;
+    paymentSummary.innerHTML = `<div class="card stat"><div class="label">Transaksi Tunai Hari Ini</div><div class="value">${cash.count}</div><div class="muted">${money(cash.total)} total tunai</div></div><div class="card stat"><div class="label">Transaksi QRIS Hari Ini</div><div class="value">${qris.count}</div><div class="muted">${money(qris.total)} total QRIS</div></div><div class="card stat"><div class="label">Item Terjual Hari Ini</div><div class="value">${itemCount}</div><div class="muted">${itemRows.length} jenis menu terjual</div></div>`;
+    const itemSalesBox = document.getElementById('dashboardItemSales') || (() => {
+      const box = document.createElement('section');
+      box.id = 'dashboardItemSales'; box.className = 'card section'; box.style.marginTop = '18px';
+      document.querySelector('#dashboard .two-col').before(box); return box;
+    })();
+    itemSalesBox.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap"><div><h2 style="margin:0">Penjualan Item Hari Ini</h2><p class="muted" style="margin:5px 0 0">Jumlah setiap menu yang sudah lunas hari ini.</p></div><b style="color:#172b4d">${itemCount} item</b></div><div style="overflow:auto;margin-top:14px"><table style="min-width:560px"><thead><tr><th>Menu</th><th>Jumlah Terjual</th><th>Penjualan</th></tr></thead><tbody>${itemRows.length ? itemRows.map(([name, item]) => `<tr><td><b>${safe(name)}</b></td><td>${Number(item.qty).toLocaleString('id-ID')} item</td><td>${money(item.total)}</td></tr>`).join('') : '<tr><td colspan="3" class="muted" style="text-align:center;padding:18px">Belum ada item terjual hari ini.</td></tr>'}</tbody></table></div>`;
     const queues = Array.isArray(state.queues) ? state.queues : [];
     setCard(cards[2], queues.length, queues.length ? `${queues.filter(item => item.status === 'Diproses').length} sedang diproses` : 'Tidak ada antrian berjalan');
     const count = new Map();
