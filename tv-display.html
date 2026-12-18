@@ -23,7 +23,7 @@
       </div>
     </section>
     <section class="promo" aria-label="Video promosi Coffee Matcha NesBooth">
-      <video autoplay muted loop playsinline preload="auto" aria-label="Video promosi Coffee Matcha NesBooth">
+      <video id="promoVideo" autoplay muted loop playsinline preload="auto" aria-label="Video promosi Coffee Matcha NesBooth">
         <source src="assets/promo-matcha.mp4" type="video/mp4">
       </video>
       <div id="clock" class="clock"></div>
@@ -36,6 +36,7 @@ const next = document.getElementById('next');
 const serviceState = document.getElementById('service-state');
 const estimate = document.getElementById('estimate');
 const clock = document.getElementById('clock');
+const promoVideo = document.getElementById('promoVideo');
 const tvKey = new URLSearchParams(location.search).get('tv_key') || '';
 function draw(data) {
   const list = data.queue || [];
@@ -60,7 +61,21 @@ async function poll() {
   finally { setTimeout(poll, 1500); }
 }
 function updateClock() { clock.textContent = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); }
-updateClock(); setInterval(updateClock, 1000); poll();
+function resumePromo(reload = false) {
+  if (!promoVideo) return;
+  if (reload) {
+    const source = promoVideo.currentSrc || promoVideo.querySelector('source')?.src;
+    if (source) { promoVideo.src = source; promoVideo.load(); }
+  }
+  if (promoVideo.ended) promoVideo.currentTime = 0;
+  promoVideo.play().catch(() => {});
+}
+promoVideo?.addEventListener('ended', () => resumePromo());
+promoVideo?.addEventListener('error', () => setTimeout(() => resumePromo(true), 3000));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resumePromo(); });
+updateClock(); setInterval(updateClock, 1000); setInterval(() => {
+  if (promoVideo && !document.hidden && (promoVideo.paused || promoVideo.ended)) resumePromo();
+}, 5000); resumePromo(); poll();
 </script>
 </body>
 </html>
