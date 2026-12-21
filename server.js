@@ -755,7 +755,31 @@ const server = http.createServer(async (req, res) => {
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'}); return res.end('Halaman tidak ditemukan');
   }
-  res.writeHead(200, {'Content-Type': mime[path.extname(file)] || 'application/octet-stream'});
+  const extension = path.extname(file).toLowerCase();
+  const contentType = mime[extension] || 'application/octet-stream';
+  const size = fs.statSync(file).size;
+  // Browser TV sering memutar MP4 dengan permintaan byte-range saat buffer
+  // atau saat video mengulang. Respons 206 mencegah video berhenti di tengah.
+  if (extension === '.mp4') {
+    const range = String(req.headers.range || '');
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
+    if (match) {
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start > end || start >= size) {
+        res.writeHead(416, {'Content-Range': `bytes */${size}`}); return res.end();
+      }
+      res.writeHead(206, {
+        'Content-Type': contentType, 'Accept-Ranges': 'bytes',
+        'Content-Range': `bytes ${start}-${end}/${size}`,
+        'Content-Length': end - start + 1
+      });
+      return fs.createReadStream(file, {start, end}).pipe(res);
+    }
+    res.writeHead(200, {'Content-Type': contentType, 'Accept-Ranges': 'bytes', 'Content-Length': size});
+    return fs.createReadStream(file).pipe(res);
+  }
+  res.writeHead(200, {'Content-Type': contentType, 'Content-Length': size});
   fs.createReadStream(file).pipe(res);
 });
 

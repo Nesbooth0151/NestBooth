@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kasirkita-pos-v131';
+const CACHE_NAME = 'kasirkita-pos-v133';
 const APP_FILES = [
   './',
   './index.html',
@@ -61,6 +61,12 @@ self.addEventListener('fetch', (event) => {
   // Data transaksi harus selalu terbaru. Jangan pernah menyimpan respons API
   // (termasuk respons error lama) ke cache browser.
   if (url.pathname.startsWith('/api/')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+  // Video TV membutuhkan respons byte-range saat buffer dan mengulang.
+  // Jangan layani MP4 dari Cache Storage karena cache tidak memahami Range.
+  if (/\.(mp4|webm)$/i.test(url.pathname) || event.request.headers.has('range')) {
     event.respondWith(fetch(event.request));
     return;
   }
