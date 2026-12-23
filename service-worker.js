@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kasirkita-pos-v134';
+const CACHE_NAME = 'kasirkita-pos-v135';
 const APP_FILES = [
   './',
   './index.html',
@@ -40,7 +40,12 @@ const APP_FILES = [
   './assets/menu/05-Milo.jpg',
   './assets/menu/06-Coffee.jpg',
   './assets/menu/07-Ice-Roast.jpg',
-  './assets/menu/08-Coffee-Matcha.jpeg'
+  './assets/menu/08-Coffee-Matcha.jpeg',
+  './assets/tv-ads/01-coffee-latte.webp',
+  './assets/tv-ads/02-coffee-matcha.webp',
+  './assets/tv-ads/03-milo.webp',
+  './assets/tv-ads/04-ice-roast.webp',
+  './assets/tv-ads/05-neslo.webp'
 ];
 
 self.addEventListener('install', (event) => {
